@@ -1,0 +1,36 @@
+@page "/"
+@implements IDisposable
+@inject AuthenticationStateService AuthenticationState
+
+<PageTitle>Irtaza Space | Home</PageTitle>
+
+<section class="hero">
+    <div class="hero-copy">
+        <p class="eyebrow">Authentication state</p>
+        <h1>Manage your account in one simple place.</h1>
+        <p class="hero-text">Use the login card below and your profile status changes instantly through one shared Blazor service.</p>
+    </div>
+    <div class="hero-badge @(AuthenticationState.IsAuthenticated ? "connected" : string.Empty)">
+        <span>Current access</span>
+        <strong>@(AuthenticationState.IsAuthenticated ? "Signed in as Irtaza" : "Not signed in")</strong>
+    </div>
+</section>
+
+<div class="card-grid">
+    <Login />
+    <UserProfile />
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        AuthenticationState.AuthenticationStateChanged += Refresh;
+    }
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        AuthenticationState.AuthenticationStateChanged -= Refresh;
+    }
+}

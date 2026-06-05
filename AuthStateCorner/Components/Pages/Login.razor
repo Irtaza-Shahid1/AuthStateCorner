@@ -1,0 +1,49 @@
+@page "/login"
+@implements IDisposable
+@inject AuthenticationStateService AuthenticationState
+
+<section class="card login-card">
+    <div class="card-header">
+        <div>
+            <p class="card-label">Account access</p>
+            <h2>Sign in</h2>
+        </div>
+        <div class="mini-status @(AuthenticationState.IsAuthenticated ? "active" : "inactive")">
+            <span></span>
+            @(AuthenticationState.IsAuthenticated ? "Online" : "Offline")
+        </div>
+    </div>
+
+    @if (AuthenticationState.IsAuthenticated)
+    {
+        <p class="card-message">You are logged in as Irtaza. Your profile is active and ready.</p>
+        <button type="button" class="button secondary" @onclick="LogOut">
+            Log Out
+        </button>
+    }
+    else
+    {
+        <p class="card-message">Log in to view your welcome message and account status.</p>
+        <button type="button" class="button primary" @onclick="LogIn">
+            Log In
+        </button>
+    }
+</section>
+
+@code {
+    protected override void OnInitialized()
+    {
+        AuthenticationState.AuthenticationStateChanged += Refresh;
+    }
+
+    private void LogIn() => AuthenticationState.LogIn();
+
+    private void LogOut() => AuthenticationState.LogOut();
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        AuthenticationState.AuthenticationStateChanged -= Refresh;
+    }
+}

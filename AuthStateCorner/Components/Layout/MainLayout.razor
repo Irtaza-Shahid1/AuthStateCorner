@@ -1,0 +1,44 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject AuthenticationStateService AuthenticationState
+
+<div class="page-shell">
+    <header class="topbar">
+        <a class="brand" href="/">
+            <span class="brand-mark">IS</span>
+            <span>
+                <strong>Irtaza Space</strong>
+                <small>Authentication Portal</small>
+            </span>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+            <NavLink href="/" Match="NavLinkMatch.All">Home</NavLink>
+            <NavLink href="/login">Login</NavLink>
+            <NavLink href="/profile">Profile</NavLink>
+        </nav>
+
+        <div class="top-status @(AuthenticationState.IsAuthenticated ? "signed-in" : "signed-out")">
+            <span class="dot"></span>
+            @(AuthenticationState.IsAuthenticated ? "Irtaza online" : "Logged out")
+        </div>
+    </header>
+
+    <main class="page-content">
+        @Body
+    </main>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        AuthenticationState.AuthenticationStateChanged += UpdateDisplay;
+    }
+
+    private void UpdateDisplay() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        AuthenticationState.AuthenticationStateChanged -= UpdateDisplay;
+    }
+}
